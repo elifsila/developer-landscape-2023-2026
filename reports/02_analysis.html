@@ -8295,13 +8295,19 @@ if (outputEl) {{
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-python"><pre><span></span><span class="n">LOW</span><span class="p">,</span> <span class="n">HIGH</span> <span class="o">=</span> <span class="mi">1_000</span><span class="p">,</span> <span class="mi">1_000_000</span>
 <span class="n">comp</span> <span class="o">=</span> <span class="n">pro</span><span class="p">[</span><span class="s2">"comp_usd"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
 
-<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">comp</span><span class="p">),</span> <span class="n">nbins</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">color_discrete_sequence</span><span class="o">=</span><span class="p">[</span><span class="n">P</span><span class="o">.</span><span class="n">GREY</span><span class="p">])</span>
+<span class="c1"># Bin on a log scale first, so the chart stores 120 bars instead of ~97,000 raw values</span>
+<span class="n">counts</span><span class="p">,</span> <span class="n">edges</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">comp</span><span class="p">),</span> <span class="n">bins</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+<span class="n">centers</span> <span class="o">=</span> <span class="p">(</span><span class="n">edges</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">edges</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="o">/</span> <span class="mi">2</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span><span class="n">go</span><span class="o">.</span><span class="n">Bar</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">centers</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">counts</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">edges</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">edges</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">marker_color</span><span class="o">=</span><span class="n">P</span><span class="o">.</span><span class="n">GREY</span><span class="p">,</span>
+                       <span class="n">customdata</span><span class="o">=</span><span class="mi">10</span> <span class="o">**</span> <span class="n">centers</span><span class="p">,</span>
+                       <span class="n">hovertemplate</span><span class="o">=</span><span class="s2">"around $%</span><span class="si">{customdata:,.0f}</span><span class="s2">: %</span><span class="si">{y:,}</span><span class="s2"> respondents&lt;extra&gt;&lt;/extra&gt;"</span><span class="p">))</span>
+
 <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[(</span><span class="n">LOW</span><span class="p">,</span> <span class="s2">"$1k"</span><span class="p">),</span> <span class="p">(</span><span class="n">HIGH</span><span class="p">,</span> <span class="s2">"$1M"</span><span class="p">)]:</span>
     <span class="n">fig</span><span class="o">.</span><span class="n">add_vline</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="n">line</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">P</span><span class="o">.</span><span class="n">CHERRY</span><span class="p">,</span> <span class="n">dash</span><span class="o">=</span><span class="s2">"dash"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">1.5</span><span class="p">))</span>
     <span class="n">fig</span><span class="o">.</span><span class="n">add_annotation</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="n">y</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">yref</span><span class="o">=</span><span class="s2">"paper"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="sa">f</span><span class="s2">"cut-off </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
@@ -8317,7 +8323,7 @@ if (outputEl) {{
            <span class="sa">f</span><span class="s2">"and </span><span class="si">{</span><span class="n">P</span><span class="o">.</span><span class="n">colored</span><span class="p">(</span><span class="s1">'drop implausible values'</span><span class="p">,</span><span class="w"> </span><span class="n">P</span><span class="o">.</span><span class="n">CHERRY</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
     <span class="n">xaxis</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Yearly compensation (USD, log scale)"</span><span class="p">,</span> <span class="n">tickmode</span><span class="o">=</span><span class="s2">"array"</span><span class="p">,</span>
                <span class="n">tickvals</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">ticks</span><span class="p">),</span> <span class="n">ticktext</span><span class="o">=</span><span class="p">[</span><span class="s2">"$100"</span><span class="p">,</span> <span class="s2">"$1k"</span><span class="p">,</span> <span class="s2">"$10k"</span><span class="p">,</span> <span class="s2">"$100k"</span><span class="p">,</span> <span class="s2">"$1M"</span><span class="p">,</span> <span class="s2">"$10M"</span><span class="p">]),</span>
-    <span class="n">yaxis</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Respondents"</span><span class="p">),</span> <span class="n">showlegend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">bargap</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+    <span class="n">yaxis</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Respondents"</span><span class="p">,</span> <span class="n">tickformat</span><span class="o">=</span><span class="s2">","</span><span class="p">),</span> <span class="n">showlegend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">bargap</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
 <span class="n">show</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"eda4_salary"</span><span class="p">)</span>
 
 <span class="c1"># Salary analyses use this filtered table</span>
@@ -8334,8 +8340,45 @@ if (outputEl) {{
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<html>
+<head><meta charset="utf-8"/></head>
+<body>
+<div> <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS-MML_SVG"></script><script type="text/javascript">if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}</script> <script type="text/javascript">window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+<script charset="utf-8" src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script> <div class="plotly-graph-div" id="8ba49f4b-17c5-40af-8a11-74e8a8053f01" style="height:525px; width:100%;"></div> <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("8ba49f4b-17c5-40af-8a11-74e8a8053f01")) {                    Plotly.newPlot(                        "8ba49f4b-17c5-40af-8a11-74e8a8053f01",                        [{"customdata":[1.078442610262326,1.254270236551996,1.4587645288955415,1.696599256483764,1.9732101926556915,2.294919350884186,2.6690794760057672,3.1042420930785624,3.610352954667863,4.198979353556846,4.883574496172405,5.679784979048169,6.605808395777634,7.682809247655538,8.935402663751189,10.392216985959402,12.086548077053775,14.057120306119732,16.348971603883403,19.014482816101552,22.114574881146737,25.720101193586647,29.9134669765822,34.79051267427352,40.46270440956693,47.05968157079405,54.73221975298599,63.65567677254057,74.03400051482649,86.10439021510341,100.14271770752191,116.46983254623078,135.45889510374408,157.543905246397,183.22962151194855,213.10309749465637,247.8470991048557,288.25570935791944,335.2524773440433,389.9115261781724,453.4821023576641,527.417127609496,613.4064057867902,713.4152437667117,829.7293690402447,965.0071705967724,1122.340457082244,1305.325120874073,1518.1433231182677,1765.6590780887327,2053.529421473654,2388.3337033685307,2777.723961000094,3230.599807988177,3757.3118372840618,4369.898186611489,5082.359673173606,5910.979785899953,6874.696848737626,7995.536860873826,9299.116906563073,10815.230640119484,12578.52922748237,14629.313307448825,17014.45407304875,19788.464524611907,23014.74537828987,26767.034105588555,31131.090222080005,36206.655342996724,42109.73280327876,48975.23894337073,56960.08665658165,66246.77167326922,77047.54354728787,89609.25667365854,104219.0122087062,121210.71984018921,140972.72937834947,163956.7065898416,190687.956133989,221777.4275347084,257935.6785876518,299989.11533979455,348898.87981034355,405782.81713664695,471941.0242098229,548885.5637206874,638375.0227380765,742454.7056646872,863503.3801906895,1004287.6446357907,1168025.1592592192,1358458.1867053483,1579939.1223705932,1837529.9695099131,2137118.0326118204,2485550.473243576,2890790.803674587,3362100.894979749,3910252.659464338,4547774.245466249,5289236.371380512,6151585.343143241,7154530.36637456,8320994.005298284,9677636.083791733,11255463.002457775,13090536.397816246,15224797.34020118,17707024.907616865,20593951.044002596,23951557.182276227,27856582.266806692,32398276.641553406,37680441.889433205,43823803.24396396,50968768.79525774,59278638.5527197,68943336.70839883],"hovertemplate":"around $%{customdata:,.0f}: %{y:,} respondents\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#BBBBBB"},"width":0.06559407781166772,"x":[0.03279703890583386,0.09839111671750159,0.16398519452916932,0.22957927234083703,0.29517335015250473,0.3607674279641725,0.4263615057758402,0.4919555835875079,0.5575496613991756,0.6231437392108433,0.688737817022511,0.7543318948341788,0.8199259726458465,0.8855200504575143,0.951114128269182,1.0167082060808497,1.0823022838925174,1.147896361704185,1.2134904395158528,1.2790845173275205,1.3446785951391882,1.410272672950856,1.4758667507625236,1.5414608285741913,1.6070549063858592,1.672648984197527,1.7382430620091947,1.8038371398208624,1.86943121763253,1.9350252954441978,2.0006193732558657,2.066213451067533,2.131807528879201,2.1974016066908684,2.2629956845025365,2.328589762314204,2.394183840125872,2.459777917937539,2.5253719957492073,2.5909660735608746,2.6565601513725428,2.72215422918421,2.787748306995878,2.8533423848075454,2.9189364626192136,2.984530540430881,3.050124618242549,3.1157186960542167,3.1813127738658844,3.2469068516775526,3.31250092948922,3.378095007300888,3.4436890851125552,3.5092831629242234,3.5748772407358906,3.640471318547559,3.706065396359226,3.771659474170894,3.8372535519825615,3.9028476297942296,3.968441707605897,4.034035785417565,4.099629863229232,4.1652239410408995,4.230818018852569,4.296412096664236,4.362006174475903,4.427600252287571,4.493194330099239,4.558788407910907,4.624382485722574,4.689976563534242,4.75557064134591,4.8211647191575775,4.886758796969245,4.952352874780913,5.017946952592581,5.083541030404248,5.149135108215916,5.214729186027584,5.280323263839252,5.345917341650919,5.411511419462586,5.4771054972742546,5.542699575085923,5.60829365289759,5.673887730709257,5.739481808520925,5.8050758863325935,5.870669964144261,5.936264041955928,6.001858119767596,6.067452197579264,6.133046275390932,6.198640353202599,6.264234431014268,6.329828508825935,6.395422586637602,6.461016664449271,6.526610742260939,6.592204820072606,6.657798897884273,6.723392975695941,6.78898705350761,6.854581131319277,6.920175209130944,6.985769286942612,7.05136336475428,7.116957442565948,7.182551520377615,7.248145598189283,7.313739676000951,7.3793337538126185,7.444927831624286,7.510521909435954,7.576115987247622,7.641710065059289,7.7073041428709566,7.772898220682625,7.838492298494293],"y":[61,0,0,0,31,0,0,22,0,22,19,14,16,9,12,27,20,17,19,23,22,25,34,32,34,44,39,51,61,50,70,66,57,74,51,52,53,66,70,78,75,86,116,95,133,171,170,191,238,213,268,250,285,364,485,479,586,568,667,657,724,728,937,1074,1174,1248,1735,1925,2593,3230,4163,5293,6837,7394,8003,7841,7649,6569,5850,4488,4046,1998,1631,951,518,365,301,115,122,91,40,48,24,20,11,11,14,8,5,2,1,3,4,7,2,0,8,2,1,2,0,0,0,1,2,1,0,0,1,3],"type":"bar"}],                        {"template":{"layout":{"colorway":["#2166AC","#E07B39","#A50F3E","#BBBBBB"],"font":{"color":"#555555","family":"Arial, sans-serif","size":13},"hoverlabel":{"bgcolor":"white","font":{"size":12}},"legend":{"orientation":"h","title":{"text":""},"x":0,"xanchor":"left","y":1.02,"yanchor":"bottom"},"margin":{"b":50,"l":60,"r":30,"t":90},"paper_bgcolor":"white","plot_bgcolor":"white","title":{"font":{"color":"#222222","size":18},"x":0,"xanchor":"left"},"xaxis":{"linecolor":"#BBBBBB","showgrid":false,"tickcolor":"#BBBBBB","ticks":"outside"},"yaxis":{"gridcolor":"#EEEEEE","linecolor":"#BBBBBB","showgrid":true,"zeroline":false}}},"shapes":[{"line":{"color":"#A50F3E","dash":"dash","width":1.5},"type":"line","x0":3.0,"x1":3.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"#A50F3E","dash":"dash","width":1.5},"type":"line","x0":6.0,"x1":6.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"#2166AC","width":2},"type":"line","x0":4.873338043010635,"x1":4.873338043010635,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"annotations":[{"font":{"color":"#A50F3E"},"showarrow":false,"text":"cut-off $1k","x":3.0,"xanchor":"left","xshift":4,"y":1,"yref":"paper"},{"font":{"color":"#A50F3E"},"showarrow":false,"text":"cut-off $1M","x":6.0,"xanchor":"left","xshift":4,"y":1,"yref":"paper"},{"font":{"color":"#2166AC"},"showarrow":false,"text":"median $74,703","x":4.873338043010635,"xanchor":"left","xshift":4,"y":0.9,"yref":"paper"}],"xaxis":{"title":{"text":"Yearly compensation (USD, log scale)"},"tickmode":"array","tickvals":[2.0,3.0,4.0,5.0,6.0,7.0],"ticktext":["$100","$1k","$10k","$100k","$1M","$10M"]},"yaxis":{"title":{"text":"Respondents"},"tickformat":","},"title":{"text":"Salaries are strongly skewed, so we compare \u003cspan style='color:#2166AC'\u003e\u003cb\u003emedians\u003c\u002fb\u003e\u003c\u002fspan\u003e and \u003cspan style='color:#A50F3E'\u003e\u003cb\u003edrop implausible values\u003c\u002fb\u003e\u003c\u002fspan\u003e"},"showlegend":false,"bargap":0.05},                        {"responsive": true}                    ).then(function(){
+                            
+var gd = document.getElementById('8ba49f4b-17c5-40af-8a11-74e8a8053f01');
+var x = new MutationObserver(function (mutations, observer) {{
+        var display = window.getComputedStyle(gd).display;
+        if (!display || display === 'none') {{
+            console.log([gd, 'removed!']);
+            Plotly.purge(gd);
+            observer.disconnect();
+        }}
+}});
+
+// Listen for the removal of the full notebook cells
+var notebookContainer = gd.closest('#notebook-container');
+if (notebookContainer) {{
+    x.observe(notebookContainer, {childList: true});
+}}
+
+// Listen for the clearing of the current output cell
+var outputEl = gd.closest('.output');
+if (outputEl) {{
+    x.observe(outputEl, {childList: true});
+}}
+
+                        })                };                            </script> </div>
+</body>
+</html>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Output hidden; open in https://colab.research.google.com to view.</pre>
+<pre>Salary answers: 97,252 → kept 95,157 (2.2% removed)
+</pre>
 </div>
 </div>
 </div>
@@ -9939,9 +9982,9 @@ saved q13_databases
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedJavaScript jp-OutputArea-output" data-mime-type="application/javascript" id="f2023860-73d0-4201-bc48-fd2daa846fc3" tabindex="0">
+<div class="jp-RenderedJavaScript jp-OutputArea-output" data-mime-type="application/javascript" id="21ef404e-6192-4145-b490-86a520361d79" tabindex="0">
 <script type="text/javascript">
-var element = document.getElementById('f2023860-73d0-4201-bc48-fd2daa846fc3');
+var element = document.getElementById('21ef404e-6192-4145-b490-86a520361d79');
 
     async function download(id, filename, size) {
       if (!google.colab.kernel.accessAllowed) {
@@ -9988,9 +10031,9 @@ var element = document.getElementById('f2023860-73d0-4201-bc48-fd2daa846fc3');
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedJavaScript jp-OutputArea-output" data-mime-type="application/javascript" id="47ad55e7-77bb-4a1d-833a-9eedfc124d6c" tabindex="0">
+<div class="jp-RenderedJavaScript jp-OutputArea-output" data-mime-type="application/javascript" id="df392204-0768-4e3a-95e8-40d39b1bcb26" tabindex="0">
 <script type="text/javascript">
-var element = document.getElementById('47ad55e7-77bb-4a1d-833a-9eedfc124d6c');
+var element = document.getElementById('df392204-0768-4e3a-95e8-40d39b1bcb26');
 download("download_18e62d60-7e54-4f24-b708-513b20db9227", "figures.zip", 2275636)
 </script>
 </div>
@@ -10002,7 +10045,7 @@ download("download_18e62d60-7e54-4f24-b708-513b20db9227", "figures.zip", 2275636
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-python"><pre><span></span><span class="c1"># Export this notebook as HTML (interactive charts included)</span>
@@ -10029,7 +10072,68 @@ download("download_18e62d60-7e54-4f24-b708-513b20db9227", "figures.zip", 2275636
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Drive already mounted at /content/drive; to attempt to forcibly remount, call drive.mount("/content/drive", force_remount=True).
+['/content/drive/MyDrive/UE - SEMESTER 2/data viz project/02_analysis.ipynb']
+[NbConvertApp] Converting notebook /content/drive/MyDrive/UE - SEMESTER 2/data viz project/02_analysis.ipynb to html
+[NbConvertApp] Writing 605811 bytes to /content/02_analysis.html
 </pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedJavaScript jp-OutputArea-output" data-mime-type="application/javascript" id="0120525e-dda0-42d8-a33a-383919739f33" tabindex="0">
+<script type="text/javascript">
+var element = document.getElementById('0120525e-dda0-42d8-a33a-383919739f33');
+
+    async function download(id, filename, size) {
+      if (!google.colab.kernel.accessAllowed) {
+        return;
+      }
+      const div = document.createElement('div');
+      const label = document.createElement('label');
+      label.textContent = `Downloading "${filename}": `;
+      div.appendChild(label);
+      const progress = document.createElement('progress');
+      progress.max = size;
+      div.appendChild(progress);
+      document.body.appendChild(div);
+
+      const buffers = [];
+      let downloaded = 0;
+
+      const channel = await google.colab.kernel.comms.open(id);
+      // Send a message to notify the kernel that we're ready.
+      channel.send({})
+
+      for await (const message of channel.messages) {
+        // Send a message to notify the kernel that we're ready.
+        channel.send({})
+        if (message.buffers) {
+          for (const buffer of message.buffers) {
+            buffers.push(buffer);
+            downloaded += buffer.byteLength;
+            progress.value = downloaded;
+          }
+        }
+      }
+      const blob = new Blob(buffers, {type: 'application/binary'});
+      const a = document.createElement('a');
+      a.href = window.URL.createObjectURL(blob);
+      a.download = filename;
+      div.appendChild(a);
+      a.click();
+      div.remove();
+    }
+  
+</script>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedJavaScript jp-OutputArea-output" data-mime-type="application/javascript" id="f722ce2d-e485-450e-bd8c-64135a70a574" tabindex="0">
+<script type="text/javascript">
+var element = document.getElementById('f722ce2d-e485-450e-bd8c-64135a70a574');
+download("download_b2c1c04d-9db1-49e9-84f5-4b87443f029a", "02_analysis.html", 605946)
+</script>
 </div>
 </div>
 </div>
