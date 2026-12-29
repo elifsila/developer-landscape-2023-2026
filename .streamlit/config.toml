@@ -1,0 +1,10 @@
+# Dashboard theme: the same colours as app/palette.py
+[theme]
+base = "light"
+primaryColor = "#2166AC"   # blue: positive / highlighted
+blueColor = "#2166AC"
+redColor = "#A50F3E"       # cherry: negative
+orangeColor = "#E07B39"    # orange: neutral comparison
+
+[browser]
+gatherUsageStats = false
